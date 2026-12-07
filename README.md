@@ -1,55 +1,27 @@
-<p align="center">
-  <img src="icon/logo.png" alt="Runa" width="88" height="88" />
-</p>
-
 <h1 align="center">Runa</h1>
 
 <p align="center">
-  Автономний вебсервіс та нативний Android-додаток для відстеження погодинних відключень електроенергії в Хмельницькій області (АТ «Хмельницькобленерго»).
+  Нативний Android-додаток (Kotlin + Jetpack Compose) для відстеження погодинних відключень електроенергії в Хмельницькій області (АТ «Хмельницькобленерго»).
 </p>
 
 <p align="center">
   <a href="https://github.com/KUB-Corporation/runa/releases/latest">
     <img src="https://img.shields.io/github/v/release/KUB-Corporation/runa?label=APK%20Release&color=DDA35A&style=for-the-badge" alt="Latest APK Release" />
   </a>
-  <a href="https://github.com/KUB-Corporation/runa/actions/workflows/update-schedule.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/KUB-Corporation/runa/update-schedule.yml?label=Schedule%20Sync&style=for-the-badge" alt="Schedule Sync Status" />
-  </a>
-  <a href="https://kub-corporation.github.io/runa/">
-    <img src="https://img.shields.io/website?url=https%3A%2F%2Fkub-corporation.github.io%2Fruna%2F&label=Web%20App&up_message=online&style=for-the-badge" alt="Web App Status" />
-  </a>
 </p>
-
----
-
-## Завантажити та відкрити
-
-- **Android APK (телефони й планшети):** [Завантажити Runa-latest.apk](https://github.com/KUB-Corporation/runa/releases/latest/download/Runa-latest.apk)
-- **Вебверсія (ПК, планшети, смартфони):** [https://kub-corporation.github.io/runa/](https://kub-corporation.github.io/runa/)
 
 ---
 
 ## Основні можливості
 
-- **Адаптивний інтерфейс для будь-яких екранів:** одноколонковий темний інтерфейс для смартфонів, просторий макет для планшетів (портретний, альбомний і Split-Screen режими) та двоколонковий дашборд для ПК із закріпленою карткою поточного стану й одночасним переглядом розкладу на сьогодні та завтра.
-- **Еластичний 24-годинний таймлайн:** безперервна смуга доби без рамок із гарантованою читабельною шириною коротких 1–2-годинних інтервалів, лінією поточного часу в реальному часі та зеленим виділенням часу повернення світла.
-- **Автономне оновлення кожні 5 хвилин:** власний скрапер (`scripts/update-schedule.mjs`) напряму отримує дані з `hoe.com.ua`, розпізнає графіки на сьогодні та завтра для всіх 12 підчерг (`1.1`–`6.2`) та оновлює `status.json` лише за реальних змін.
-- **Швидкі оновлення на пристроях:** 2-хвилинне опитування й миттєве оновлення у вкладці при поверненні/онлайні, ручне оновлення в один дотик, pull-to-refresh та синхронізація в Android при розблокуванні екрана (`ACTION_USER_PRESENT`), поверненні в додаток і в пікові години `14:00–23:00` за Києвом.
-- **Розумні сповіщення Android:**
-  - окреме сповіщення про публікацію графіка на завтра;
-  - повідомлення про зміни в розкладі з дедуплікацією за хешем;
-  - попередження за 15 хвилин до планового вимкнення;
-  - сповіщення в момент вимкнення та ввімкнення світла;
-  - живий статус-віджет у шторці сповіщень з індикатором залишку часу та таймлайном.
-- **Сповіщення вебверсії:** браузерні сповіщення про зміни вибраної черги працюють, поки сторінка відкрита й активна, після надання дозволу в налаштуваннях. Фоновий push, коли сторінка закрита або неактивна, не підтримується статичною GitHub Pages версією.
+- **Адаптивний Material 3 інтерфейс (Jetpack Compose):** одноколонковий темний інтерфейс для смартфонів, двоколонкова сітка інтервалів на планшетах середнього розміру та двоколонковий дашборд на широких екранах із закріпленою карткою стану й прогнозом на завтра.
+- **Жива картка статусу:** колірна індикація (`Світло є`, `Світла немає`, `Можливе відключення`, `Немає даних`), посекундний зворотний відлік `HH:MM:SS` із переходом через північ на завтра та шкалою прогресу поточного періоду.
+- **Еластичний 24-годинний таймлайн:** нелінійне масштабування коротких інтервалів для читабельності, штрихування зон можливих відключень, маркер поточного часу в реальному часі, підказка при натисканні та неперекривні дворядні підписи часу з зеленим акцентом відновлення світла.
+- **Поширення графіка:** генерація PNG-картки розкладу з логотипом і таймлайном через `FileProvider`.
+- **Фонова синхронізація та сповіщення:** `WorkManager` (періодичне та пікове оновлення о `14:00–22:59` за Києвом), миттєва перевірка при розблокуванні екрана (`ACTION_USER_PRESENT`), повідомлення про зміни й публікацію на завтра з підсвіткою змін (`було HH:mm — HH:mm`), попередження за 15 хв (`AlarmManager`) та живий статус-віджет у шторці сповіщень.
 
----
+## Структура проєкту
 
-## Структура репозиторію
-
-- `index.html`, `css/`, `js/`, `config.js`, `status.json` — вебклієнт (синхронізований з `app/www/` та `android/app/src/main/assets/www/`).
-- `scripts/update-schedule.mjs` — автономний Node.js скрапер `hoe.com.ua`.
-- `android/` — нативний Android-проєкт (`com.kubcorporation.runa`) із `WorkManager`, `AlarmManager` і `WebView`.
-- `.github/workflows/update-schedule.yml` — оновлення `status.json` кожні 5 хв.
-- `.github/workflows/pages.yml` — деплой вебверсії з `app/www/` на GitHub Pages.
-- `.github/workflows/android-apk.yml` — автоматична збірка `Runa-latest.apk` і публікація в GitHub Releases (`latest`).
+- `app/src/main/java/com/kubcorporation/runa/` — рушій розкладу (`RunaTimelineModel`), репозиторій синхронізації (`RunaScheduleRepository`), рендерер PNG-карток (`RunaShareCardRenderer`), сповіщення та планувальники (`RunaNotifications`, `RunaAlarmScheduler`, `RunaSyncWorker`).
+- `app/src/main/java/com/kubcorporation/runa/ui/` — Jetpack Compose екрани, компоненти таймлайну, карток та налаштувань, `RunaViewModel` і тема `RunaTheme`.
+- `app/src/test/java/com/kubcorporation/runa/` — модульні тести моделі таймлайну.
