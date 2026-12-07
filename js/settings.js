@@ -46,9 +46,16 @@
         localStorage.setItem(cfg.storageKey, String(initialEnabled));
       } else {
         const saved = localStorage.getItem(cfg.storageKey);
-        initialEnabled = saved === null
-          ? cfg.id !== "notifyScheduleToggle"
-          : saved === "true";
+        if (cfg.id === "notifyScheduleToggle") {
+          const permissionGranted = typeof window.Notification === "function" &&
+            window.Notification.permission === "granted";
+          initialEnabled = saved === "true" && permissionGranted;
+          if (saved === "true" && !permissionGranted) {
+            localStorage.setItem(cfg.storageKey, "false");
+          }
+        } else {
+          initialEnabled = saved === null ? true : saved === "true";
+        }
       }
     } catch {
       initialEnabled = cfg.id !== "notifyScheduleToggle";
