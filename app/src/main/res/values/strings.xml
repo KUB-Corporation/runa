@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Runa</string>
+    <string name="app_region">Хмельницька обл.</string>
+    <string name="status_url">https://raw.githubusercontent.com/KUB-Corporation/runa/main/status.json</string>
+    <string name="status_url_fallback">https://kub-corporation.github.io/runa/status.json</string>
+    <string name="releases_url">https://github.com/KUB-Corporation/runa/releases/latest</string>
+    <string name="queue_prefix">Черга</string>
+    <string name="settings_title">Налаштування</string>
+    <string name="share_schedule_cd">Поділитися графіком</string>
+    <string name="refresh_schedule_cd">Оновити графік</string>
+    <string name="source_note_base">Дані графіка: Хмельницькобленерго</string>
+    <string name="notification_timeline_cd">24-годинна шкала графіка</string>
+</resources>
