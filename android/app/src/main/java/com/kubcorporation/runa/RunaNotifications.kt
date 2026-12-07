@@ -10,6 +10,7 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.os.Build
 import android.os.SystemClock
+import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
@@ -20,6 +21,7 @@ import java.util.Date
 import java.util.Locale
 
 object RunaNotifications {
+  private const val TAG = "RunaNotifications"
   private const val STATUS_CHANNEL = "runa_schedule_status"
   private const val CHANGED_CHANNEL = "runa_schedule_changed"
   private const val REMINDER_CHANNEL = "runa_schedule_reminder"
@@ -54,7 +56,10 @@ object RunaNotifications {
   }
 
   fun showTomorrowPublished(context: Context, queue: String, summary: String) {
-    if (!canPost(context)) return
+    if (!canPost(context)) {
+      Log.w(TAG, "Skipping tomorrow schedule notification: notifications are disabled")
+      return
+    }
     ensureChannels(context)
 
     val title = "Графік на завтра · Черга $queue"
@@ -74,7 +79,10 @@ object RunaNotifications {
   }
 
   fun showScheduleChanged(context: Context, queue: String?, summary: String) {
-    if (!canPost(context)) return
+    if (!canPost(context)) {
+      Log.w(TAG, "Skipping schedule-change notification: notifications are disabled")
+      return
+    }
     ensureChannels(context)
 
     val queueSuffix = queue?.takeIf { it.isNotBlank() }?.let { " · Черга $it" } ?: ""
@@ -444,9 +452,10 @@ object RunaNotifications {
   }
 
   fun canPost(context: Context): Boolean =
-    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+    (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
       ContextCompat.checkSelfPermission(
         context,
         Manifest.permission.POST_NOTIFICATIONS
-      ) == PackageManager.PERMISSION_GRANTED
+      ) == PackageManager.PERMISSION_GRANTED) &&
+      NotificationManagerCompat.from(context).areNotificationsEnabled()
 }

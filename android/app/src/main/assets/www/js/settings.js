@@ -45,22 +45,49 @@
         initialEnabled = Boolean(nativeGetter.call(window.RunaNative));
         localStorage.setItem(cfg.storageKey, String(initialEnabled));
       } else {
-        initialEnabled = localStorage.getItem(cfg.storageKey) !== "false";
+        const saved = localStorage.getItem(cfg.storageKey);
+        initialEnabled = saved === null
+          ? cfg.id !== "notifyScheduleToggle"
+          : saved === "true";
       }
     } catch {
-      initialEnabled = true;
+      initialEnabled = cfg.id !== "notifyScheduleToggle";
     }
     toggle.checked = initialEnabled;
 
-    toggle.addEventListener("change", (event) => {
-      const enabled = event.currentTarget.checked;
+    toggle.addEventListener("change", async (event) => {
+      let enabled = event.currentTarget.checked;
+      const requestedEnabled = enabled;
+      const nativeSetter = window.RunaNative?.[cfg.nativeSet];
+      if (cfg.id === "notifyScheduleToggle" && enabled && typeof nativeSetter !== "function") {
+        if (typeof window.Notification !== "function") {
+          enabled = false;
+          window.RunaUI.showToast("Цей браузер не підтримує сповіщення");
+        } else {
+          try {
+            let permission = window.Notification.permission;
+            if (permission === "default") {
+              permission = await window.Notification.requestPermission();
+            }
+            if (permission !== "granted") {
+              enabled = false;
+              window.RunaUI.showToast("Надайте браузеру дозвіл на сповіщення");
+            }
+          } catch (error) {
+            enabled = false;
+            console.error("Could not request notification permission", error);
+            window.RunaUI.showToast("Не вдалося отримати дозвіл на сповіщення");
+          }
+        }
+        toggle.checked = enabled;
+      }
+
       try {
         localStorage.setItem(cfg.storageKey, String(enabled));
       } catch {
         // Local storage is optional in restricted WebViews.
       }
       try {
-        const nativeSetter = window.RunaNative?.[cfg.nativeSet];
         if (typeof nativeSetter === "function") {
           nativeSetter.call(window.RunaNative, enabled);
         }
@@ -70,7 +97,9 @@
       } catch {
         // Ignore native bridge errors.
       }
-      window.RunaUI.showToast(enabled ? cfg.onMessage : cfg.offMessage);
+      if (cfg.id !== "notifyScheduleToggle" || enabled || !requestedEnabled) {
+        window.RunaUI.showToast(enabled ? cfg.onMessage : cfg.offMessage);
+      }
     });
   }
 
@@ -93,8 +122,10 @@
     testNotifyBtn.addEventListener("click", async () => {
       try {
         if (typeof window.RunaNative?.sendTestNotification === "function") {
-          window.RunaNative.sendTestNotification();
-          window.RunaUI.showToast("Тестове сповіщення надіслано");
+          const sent = window.RunaNative.sendTestNotification();
+          window.RunaUI.showToast(sent
+            ? "Тестове сповіщення надіслано"
+            : "Надайте системний дозвіл на сповіщення");
           return;
         }
         if (typeof window.Notification === "function") {
@@ -111,10 +142,18 @@
             return;
           }
         }
-      } catch {
-        // Fall back to toast below.
+      } catch (error) {
+        console.error("Could not show test notification", error);
+        window.RunaUI.showToast("Не вдалося показати тестове сповіщення");
+        return;
       }
-      window.RunaUI.showToast("Тестове сповіщення: система готова");
+      if (typeof window.RunaNative?.sendTestNotification === "function") {
+        window.RunaUI.showToast("Надайте системний дозвіл на сповіщення");
+      } else if (typeof window.Notification !== "function") {
+        window.RunaUI.showToast("Цей браузер не підтримує сповіщення");
+      } else if (window.Notification.permission !== "granted") {
+        window.RunaUI.showToast("Надайте браузеру дозвіл на сповіщення");
+      }
     });
   }
 

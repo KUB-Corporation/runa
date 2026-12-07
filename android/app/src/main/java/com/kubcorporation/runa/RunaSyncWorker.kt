@@ -117,24 +117,28 @@ class RunaSyncWorker(
           }
 
           // 2. Schedule change alert if today or existing tomorrow schedule changed
-          val todayChanged = prevTodayFp != null && prevTodayFp != newTodayFp
-          val tomorrowChanged = prevTomorrowPublished && newTomorrowPublished &&
-            prevTomorrowFp != null && prevTomorrowFp != newTomorrowFp
+          val todayChanged = RunaTimelineModel.dayScheduleChanged(prevTodayFp, newTodayFp)
+          val tomorrowChanged = prevTomorrowPublished &&
+            RunaTimelineModel.dayScheduleChanged(prevTomorrowFp, newTomorrowFp)
 
           if (todayChanged || tomorrowChanged) {
             val changeHash = "$todayDate:${newTodayFp.orEmpty()}|$tomorrowDate:${newTomorrowFp.orEmpty()}"
             if (changeHash != RunaPrefs.lastNotifiedChangeHash(context)) {
               RunaPrefs.setLastNotifiedChangeHash(context, changeHash)
+              val todaySummary = if (newTodayFp == null) {
+                "Графік на сьогодні знято"
+              } else {
+                RunaTimelineModel.dayOutagesSummary(json, todayDate, queue).second
+              }
+              val tomorrowChangeSummary = if (newTomorrowPublished) {
+                tomorrowSummary
+              } else {
+                "графік знято"
+              }
               val summary = when {
-                todayChanged && tomorrowChanged -> {
-                  val (_, todaySum) = RunaTimelineModel.dayOutagesSummary(json, todayDate, queue)
-                  "Сьогодні — $todaySum · Завтра — $tomorrowSummary"
-                }
-                tomorrowChanged -> "Завтра: $tomorrowSummary"
-                else -> {
-                  val (_, todaySum) = RunaTimelineModel.dayOutagesSummary(json, todayDate, queue)
-                  todaySum
-                }
+                todayChanged && tomorrowChanged -> "Сьогодні — $todaySummary · Завтра — $tomorrowChangeSummary"
+                tomorrowChanged -> "Завтра: $tomorrowChangeSummary"
+                else -> todaySummary
               }
               RunaNotifications.showScheduleChanged(context, queue, summary)
             }
@@ -154,9 +158,9 @@ class RunaSyncWorker(
       RunaAlarmScheduler.scheduleNext(context)
     }
 
-    fun cacheFromWeb(context: Context, json: String) {
+    fun cacheFromWeb(context: Context, json: String, manual: Boolean) {
       if (json.isBlank()) return
-      processFetchedJson(context, json, manual = true)
+      processFetchedJson(context, json, manual)
     }
 
     fun ensureScheduled(context: Context) {

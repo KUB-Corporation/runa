@@ -308,6 +308,10 @@ internal object RunaTimelineModel {
     return sha256(raw)
   }
 
+  fun dayScheduleChanged(previousFingerprint: String?, currentFingerprint: String?): Boolean =
+    previousFingerprint != currentFingerprint &&
+      (previousFingerprint != null || currentFingerprint != null)
+
   fun dayOutagesSummary(json: String?, date: String, queue: String): Pair<Boolean, String> {
     val schedule = readDaySchedule(json, date, queue)
     if (!schedule.published) return false to ""

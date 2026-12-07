@@ -33,6 +33,10 @@ jobs:
         working-directory: android
         run: gradle wrapper --gradle-version 8.7 --distribution-type bin
 
+      - name: Run Android unit tests
+        working-directory: android
+        run: ./gradlew app:testDebugUnitTest
+
       - name: Build debug APK
         working-directory: android
         run: ./gradlew app:assembleDebug

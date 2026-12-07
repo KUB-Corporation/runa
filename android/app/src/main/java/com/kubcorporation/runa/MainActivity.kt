@@ -164,8 +164,8 @@ class MainActivity : Activity() {
     fun getStatusJson(): String = RunaPrefs.scheduleJson(context) ?: ""
 
     @JavascriptInterface
-    fun cacheStatusJson(json: String) {
-      RunaSyncWorker.cacheFromWeb(context, json)
+    fun cacheStatusJson(json: String, manual: Boolean) {
+      RunaSyncWorker.cacheFromWeb(context, json, manual)
     }
 
     @JavascriptInterface
@@ -241,14 +241,15 @@ class MainActivity : Activity() {
     }
 
     @JavascriptInterface
-    fun sendTestNotification() {
-      runOnUiThread {
-        if (!RunaNotifications.canPost(context)) {
-          requestNotifications()
-        } else {
-          RunaNotifications.showTestNotification(context, RunaPrefs.selectedQueue(context))
-        }
+    fun sendTestNotification(): Boolean {
+      if (!RunaNotifications.canPost(context)) {
+        runOnUiThread { requestNotifications() }
+        return false
       }
+      runOnUiThread {
+        RunaNotifications.showTestNotification(context, RunaPrefs.selectedQueue(context))
+      }
+      return true
     }
 
     @JavascriptInterface

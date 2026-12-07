@@ -1707,6 +1707,48 @@
     return JSON.stringify(copy);
   }
 
+  function queueScheduleSignature(payload, queue) {
+    if (!payload || !queue) return "";
+    const records = collectRecords(payload);
+    const dates = [targetDate("today"), targetDate("tomorrow")];
+    return JSON.stringify(dates.map((date) => {
+      const record = records.get(date);
+      const sourceStatus = record?.sourceStatus;
+      if (!record || (sourceStatus !== "live" && sourceStatus !== "no_outages")) {
+        return { date, published: false };
+      }
+
+      const intervals = normalizeIntervals(
+        rawQueueIntervals(record.queues?.[queue]),
+        sourceStatus
+      );
+      return {
+        date,
+        published: intervals.length > 0,
+        intervals: intervals.map(({ start, end, status }) => `${start}-${end}:${status}`)
+      };
+    }));
+  }
+
+  function notifyBrowserScheduleChanged() {
+    if (window.RunaNative || typeof window.Notification !== "function") return;
+    try {
+      if (localStorage.getItem("runa.notifyScheduleEnabled") !== "true") return;
+      if (window.Notification.permission !== "granted") return;
+      const notification = new window.Notification(`Графік змінено · Черга ${state.queue}`, {
+        body: "Перевірте актуальний розклад на сьогодні та завтра.",
+        icon: "./icon/logo.png",
+        tag: `runa-schedule-${state.queue}`
+      });
+      notification.onclick = () => {
+        window.focus();
+        notification.close();
+      };
+    } catch (error) {
+      console.error("Could not show schedule-change notification", error);
+    }
+  }
+
   async function fetchFirstValidPayload() {
     let lastError = null;
     for (const baseUrl of STATUS_URLS) {
@@ -1735,26 +1777,39 @@
     }
     try {
       const prevSig = payloadSignature(state.schedule);
+      const prevQueueSig = queueScheduleSignature(state.schedule, state.queue);
       const { rawText, schedule } = await fetchFirstValidPayload();
+      const accepted = !state.schedule || isPayloadFresher(schedule, state.schedule);
       const nextSig = payloadSignature(schedule);
-      const changed = Boolean(prevSig && prevSig !== nextSig);
+      const nextQueueSig = queueScheduleSignature(schedule, state.queue);
+      const changed = accepted && Boolean(prevSig && prevSig !== nextSig);
+      const queueChanged = accepted && Boolean(prevQueueSig && prevQueueSig !== nextQueueSig);
 
       state.lastFetchAt = Date.now();
-      updateScheduleData(schedule);
-      try {
-        localStorage.setItem(STORAGE_KEY, rawText);
-      } catch {
-        // Storage is optional.
-      }
-      try {
-        window.RunaNative?.cacheStatusJson?.(rawText);
-      } catch {
-        // Native bridge is optional.
+      if (accepted) {
+        updateScheduleData(schedule);
+        try {
+          localStorage.setItem(STORAGE_KEY, rawText);
+        } catch {
+          // Storage is optional.
+        }
+        try {
+          window.RunaNative?.cacheStatusJson?.(rawText, manual);
+        } catch {
+          // Native bridge is optional.
+        }
+        if (queueChanged) notifyBrowserScheduleChanged();
       }
 
-      const statusMsg = !prevSig || changed ? "Оновлено щойно" : "Змін немає";
+      const statusMsg = !accepted
+        ? "Джерело має застарілі дані"
+        : (!prevSig || changed ? "Оновлено щойно" : "Змін немає");
       setSyncStatus(statusMsg, changed ? "fresh" : "neutral");
-      if (manual) window.RunaUI.showToast(changed ? "Графік оновлено" : "Змін у графіку немає");
+      if (manual) {
+        window.RunaUI.showToast(!accepted
+          ? "Джерело має застарілі дані · збережено актуальну копію"
+          : (changed ? "Графік оновлено" : "Змін у графіку немає"));
+      }
     } catch {
       setSyncStatus("Помилка мережі", "error");
       if (manual) {

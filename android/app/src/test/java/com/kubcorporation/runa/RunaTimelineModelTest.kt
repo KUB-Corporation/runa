@@ -5,6 +5,7 @@ import java.util.Locale
 import java.util.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -205,5 +206,39 @@ class RunaTimelineModelTest {
     assertNull(live.nextChangeEpochMs)
     assertNull(live.nextChangeLabel)
     assertNull(live.nextChangeStatus)
+  }
+
+  @Test
+  fun dayFingerprintIgnoresFormattingAndUpdatedAtButDetectsMovedIntervals() {
+    val original = buildJson(
+      todayDate = "2026-06-10",
+      todaySlots = """[{"from":"00:00","to":"10:00","status":"on"},{"from":"10:00","to":"14:00","status":"off"},{"from":"14:00","to":"24:00","status":"on"}]"""
+    )
+    val sameSchedule = original
+      .replace("2026-06-10T10:00:00+03:00", "2026-06-10T11:30:00+03:00")
+      .replace("\"from\":\"10:00\"", "\"from\": \"10:00\"")
+    val movedInterval = buildJson(
+      todayDate = "2026-06-10",
+      todaySlots = """[{"from":"00:00","to":"11:00","status":"on"},{"from":"11:00","to":"15:00","status":"off"},{"from":"15:00","to":"24:00","status":"on"}]"""
+    )
+
+    val originalFingerprint = RunaTimelineModel.dayFingerprint(original, "2026-06-10", "1.1")
+
+    assertEquals(
+      originalFingerprint,
+      RunaTimelineModel.dayFingerprint(sameSchedule, "2026-06-10", "1.1")
+    )
+    assertNotEquals(
+      originalFingerprint,
+      RunaTimelineModel.dayFingerprint(movedInterval, "2026-06-10", "1.1")
+    )
+  }
+
+  @Test
+  fun dayScheduleChangedDetectsPublicationAndRemoval() {
+    assertTrue(RunaTimelineModel.dayScheduleChanged(null, "published"))
+    assertTrue(RunaTimelineModel.dayScheduleChanged("published", null))
+    assertFalse(RunaTimelineModel.dayScheduleChanged(null, null))
+    assertFalse(RunaTimelineModel.dayScheduleChanged("same", "same"))
   }
 }
