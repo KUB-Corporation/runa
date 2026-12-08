@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T00:53:31.340+02:00",
+  "updatedAt": "2026-12-08T02:36:48.324+02:00",
   "date": "2026-12-08",
   "timezone": "Europe/Kyiv",
   "source": "https://hoe.com.ua/page/pogodinni-vidkljuchennja",
@@ -121,12 +121,12 @@
       ]
     },
     "2.1": {
-      "isLightOn": false,
+      "isLightOn": true,
       "currentPeriod": {
-        "from": "00:00",
-        "to": "01:00"
+        "from": "01:00",
+        "to": "03:00"
       },
-      "nextChangeAt": "01:00",
+      "nextChangeAt": "03:00",
       "shifted": false,
       "previousEnd": null,
       "shiftDetectedAt": null,
@@ -192,12 +192,12 @@
       ]
     },
     "2.2": {
-      "isLightOn": true,
+      "isLightOn": false,
       "currentPeriod": {
-        "from": "00:00",
-        "to": "01:00"
+        "from": "01:00",
+        "to": "03:00"
       },
-      "nextChangeAt": "01:00",
+      "nextChangeAt": "03:00",
       "shifted": false,
       "previousEnd": null,
       "shiftDetectedAt": null,
@@ -440,12 +440,12 @@
       ]
     },
     "4.2": {
-      "isLightOn": true,
+      "isLightOn": false,
       "currentPeriod": {
-        "from": "00:00",
-        "to": "01:00"
+        "from": "01:00",
+        "to": "03:00"
       },
-      "nextChangeAt": "01:00",
+      "nextChangeAt": "03:00",
       "shifted": false,
       "previousEnd": null,
       "shiftDetectedAt": null,
@@ -502,12 +502,12 @@
       ]
     },
     "5.1": {
-      "isLightOn": false,
+      "isLightOn": true,
       "currentPeriod": {
-        "from": "00:00",
-        "to": "01:00"
+        "from": "01:00",
+        "to": "06:00"
       },
-      "nextChangeAt": "01:00",
+      "nextChangeAt": "06:00",
       "shifted": false,
       "previousEnd": null,
       "shiftDetectedAt": null,
@@ -783,7 +783,7 @@
   },
   "yesterday": {
     "date": "2026-12-07",
-    "updatedAt": "2026-12-08T00:53:31.340+02:00",
+    "updatedAt": "2026-12-08T02:36:48.324+02:00",
     "timezone": "Europe/Kyiv",
     "source": "https://hoe.com.ua/page/pogodinni-vidkljuchennja",
     "sourceStatus": "live",
@@ -1320,5 +1320,5 @@
     }
   },
   "tomorrow": null,
-  "checkedAt": "2026-12-08T00:53:31.340+02:00"
+  "checkedAt": "2026-12-08T02:36:48.324+02:00"
 }
