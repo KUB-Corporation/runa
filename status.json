@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T02:36:48.324+02:00",
+  "updatedAt": "2026-12-08T06:26:21.327+02:00",
   "date": "2026-12-08",
   "timezone": "Europe/Kyiv",
   "source": "https://hoe.com.ua/page/pogodinni-vidkljuchennja",
@@ -123,10 +123,10 @@
     "2.1": {
       "isLightOn": true,
       "currentPeriod": {
-        "from": "01:00",
-        "to": "03:00"
+        "from": "06:00",
+        "to": "08:00"
       },
-      "nextChangeAt": "03:00",
+      "nextChangeAt": "08:00",
       "shifted": false,
       "previousEnd": null,
       "shiftDetectedAt": null,
@@ -192,12 +192,12 @@
       ]
     },
     "2.2": {
-      "isLightOn": false,
+      "isLightOn": true,
       "currentPeriod": {
-        "from": "01:00",
-        "to": "03:00"
+        "from": "03:00",
+        "to": "08:00"
       },
-      "nextChangeAt": "03:00",
+      "nextChangeAt": "08:00",
       "shifted": false,
       "previousEnd": null,
       "shiftDetectedAt": null,
@@ -256,10 +256,10 @@
     "3.1": {
       "isLightOn": true,
       "currentPeriod": {
-        "from": "00:00",
-        "to": "03:00"
+        "from": "06:00",
+        "to": "11:00"
       },
-      "nextChangeAt": "03:00",
+      "nextChangeAt": "11:00",
       "shifted": false,
       "previousEnd": null,
       "shiftDetectedAt": null,
@@ -316,12 +316,12 @@
       ]
     },
     "3.2": {
-      "isLightOn": true,
+      "isLightOn": false,
       "currentPeriod": {
-        "from": "00:00",
-        "to": "06:00"
+        "from": "06:00",
+        "to": "08:00"
       },
-      "nextChangeAt": "06:00",
+      "nextChangeAt": "08:00",
       "shifted": false,
       "previousEnd": null,
       "shiftDetectedAt": null,
@@ -380,10 +380,10 @@
     "4.1": {
       "isLightOn": true,
       "currentPeriod": {
-        "from": "00:00",
-        "to": "03:00"
+        "from": "06:00",
+        "to": "10:00"
       },
-      "nextChangeAt": "03:00",
+      "nextChangeAt": "10:00",
       "shifted": false,
       "previousEnd": null,
       "shiftDetectedAt": null,
@@ -440,12 +440,12 @@
       ]
     },
     "4.2": {
-      "isLightOn": false,
+      "isLightOn": true,
       "currentPeriod": {
-        "from": "01:00",
-        "to": "03:00"
+        "from": "03:00",
+        "to": "10:00"
       },
-      "nextChangeAt": "03:00",
+      "nextChangeAt": "10:00",
       "shifted": false,
       "previousEnd": null,
       "shiftDetectedAt": null,
@@ -502,12 +502,12 @@
       ]
     },
     "5.1": {
-      "isLightOn": true,
+      "isLightOn": false,
       "currentPeriod": {
-        "from": "01:00",
-        "to": "06:00"
+        "from": "06:00",
+        "to": "08:00"
       },
-      "nextChangeAt": "06:00",
+      "nextChangeAt": "08:00",
       "shifted": false,
       "previousEnd": null,
       "shiftDetectedAt": null,
@@ -570,10 +570,10 @@
     "5.2": {
       "isLightOn": true,
       "currentPeriod": {
-        "from": "00:00",
-        "to": "03:00"
+        "from": "06:00",
+        "to": "08:00"
       },
-      "nextChangeAt": "03:00",
+      "nextChangeAt": "08:00",
       "shifted": false,
       "previousEnd": null,
       "shiftDetectedAt": null,
@@ -641,10 +641,10 @@
     "6.1": {
       "isLightOn": false,
       "currentPeriod": {
-        "from": "00:00",
-        "to": "03:00"
+        "from": "06:00",
+        "to": "08:00"
       },
-      "nextChangeAt": "03:00",
+      "nextChangeAt": "08:00",
       "shifted": false,
       "previousEnd": null,
       "shiftDetectedAt": null,
@@ -712,10 +712,10 @@
     "6.2": {
       "isLightOn": false,
       "currentPeriod": {
-        "from": "00:00",
-        "to": "03:00"
+        "from": "06:00",
+        "to": "08:00"
       },
-      "nextChangeAt": "03:00",
+      "nextChangeAt": "08:00",
       "shifted": false,
       "previousEnd": null,
       "shiftDetectedAt": null,
@@ -783,7 +783,7 @@
   },
   "yesterday": {
     "date": "2026-12-07",
-    "updatedAt": "2026-12-08T02:36:48.324+02:00",
+    "updatedAt": "2026-12-08T06:26:21.327+02:00",
     "timezone": "Europe/Kyiv",
     "source": "https://hoe.com.ua/page/pogodinni-vidkljuchennja",
     "sourceStatus": "live",
@@ -1320,5 +1320,5 @@
     }
   },
   "tomorrow": null,
-  "checkedAt": "2026-12-08T02:36:48.324+02:00"
+  "checkedAt": "2026-12-08T06:26:21.327+02:00"
 }
